@@ -1,0 +1,3736 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Tim's Co-op Quest</title>
+
+<style>
+
+/* =========================================================
+   GLOBAL
+========================================================= */
+
+* {
+    box-sizing: border-box;
+    image-rendering: pixelated;
+}
+
+html,
+body {
+    margin: 0;
+    width: 100%;
+    min-height: 100%;
+    overflow: hidden;
+}
+
+body {
+
+    min-height: 100vh;
+
+    font-family: "Courier New", monospace;
+
+    color: white;
+
+    background:
+        radial-gradient(
+            circle at center,
+            #33333b 0%,
+            #19191e 45%,
+            #08080a 100%
+        );
+
+    position: relative;
+}
+
+
+/* =========================================================
+   ARCADE BACKGROUND
+========================================================= */
+
+body::before {
+
+    content: "";
+
+    position: fixed;
+
+    inset: 0;
+
+    pointer-events: none;
+
+    background:
+        repeating-linear-gradient(
+            90deg,
+            rgba(255,255,255,.025) 0px,
+            rgba(255,255,255,.025) 2px,
+            transparent 2px,
+            transparent 80px
+        );
+
+    opacity: .35;
+
+    z-index: -2;
+}
+
+
+body::after {
+
+    content: "";
+
+    position: fixed;
+
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    height: 150px;
+
+    background:
+        repeating-linear-gradient(
+            45deg,
+            #111 0px,
+            #111 12px,
+            #171717 12px,
+            #171717 24px
+        );
+
+    border-top: 8px solid #050505;
+
+    z-index: -1;
+}
+
+
+/* =========================================================
+   ARCADE CABINET
+========================================================= */
+
+.game {
+
+    width: 1050px;
+    max-width: 94vw;
+
+    height: 720px;
+
+    margin: 55px auto;
+
+    padding: 30px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #17171c 0%,
+            #292930 8%,
+            #24242a 92%,
+            #15151a 100%
+        );
+
+    border: 18px solid #080808;
+
+    border-radius: 18px;
+
+    box-shadow:
+        18px 18px 0 #000,
+        0 0 0 7px #44444b,
+        0 0 0 13px #101014,
+        0 25px 55px rgba(0,0,0,.85);
+
+    position: relative;
+}
+
+
+/* =========================================================
+   ARCADE SIDE LIGHTS
+========================================================= */
+
+.game .arcadeLight {
+
+    position: absolute;
+
+    top: 100px;
+    bottom: 100px;
+
+    width: 8px;
+
+    background: #f7d046;
+
+    box-shadow:
+        0 0 10px #f7d046,
+        0 0 25px rgba(247,208,70,.5);
+}
+
+
+.game .arcadeLight.left {
+    left: -8px;
+}
+
+
+.game .arcadeLight.right {
+    right: -8px;
+}
+
+
+/* =========================================================
+   ARCADE TOP SIGN
+========================================================= */
+
+.game::before {
+
+    content: "★ TIM'S CO-OP QUEST ★";
+
+    position: absolute;
+
+    top: -58px;
+
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    background:
+        linear-gradient(
+            #29292e,
+            #101014
+        );
+
+    color: #f7d046;
+
+    border: 7px solid #050505;
+
+    padding: 9px 38px;
+
+    font-size: 20px;
+
+    font-weight: bold;
+
+    letter-spacing: 4px;
+
+    white-space: nowrap;
+
+    box-shadow:
+        8px 8px 0 #000,
+        inset 0 0 0 3px #444;
+}
+
+
+/* =========================================================
+   ARCADE BOTTOM
+========================================================= */
+
+.game::after {
+
+    content: "● 1P       ★       HIGH SCORE       ★       ●";
+
+    position: absolute;
+
+    bottom: -48px;
+
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    color: #f7d046;
+
+    font-size: 13px;
+
+    font-weight: bold;
+
+    white-space: nowrap;
+
+    background: #111;
+
+    border: 5px solid #050505;
+
+    padding: 5px 20px;
+
+    box-shadow:
+        5px 5px 0 #000;
+}
+
+
+/* =========================================================
+   SCREENS
+========================================================= */
+
+.screen {
+
+    display: none;
+
+    height: 650px;
+
+    position: relative;
+
+    overflow: hidden;
+
+    background: #111;
+
+    border: 12px solid #080808;
+
+    box-shadow:
+        inset 0 0 0 4px #292929,
+        inset 0 0 80px rgba(0,0,0,.55),
+        0 0 15px rgba(0,0,0,.5);
+}
+
+
+.screen.active {
+    display: block;
+}
+
+
+.screen::after {
+
+    content: "";
+
+    pointer-events: none;
+
+    position: absolute;
+
+    inset: 0;
+
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255,255,255,.025) 0px,
+            rgba(255,255,255,.025) 2px,
+            transparent 2px,
+            transparent 5px
+        );
+
+    z-index: 20;
+}
+
+
+/* =========================================================
+   START SCREEN
+========================================================= */
+
+#startScreen {
+
+    background:
+        linear-gradient(
+            #67c5f4 0%,
+            #9be2ff 60%,
+            #82ce63 60%,
+            #5bad4b 100%
+        );
+
+    text-align: center;
+}
+
+
+/* =========================================================
+   CLOUDS
+========================================================= */
+
+.cloud {
+
+    position: absolute;
+
+    width: 90px;
+    height: 25px;
+
+    background: #fff;
+
+    opacity: .8;
+
+    box-shadow:
+        20px -15px 0 #fff,
+        45px -8px 0 #fff,
+        65px 0 0 #fff;
+}
+
+
+.cloud1 {
+    top: 80px;
+    left: 90px;
+}
+
+
+.cloud2 {
+    top: 145px;
+    right: 100px;
+}
+
+
+/* =========================================================
+   START TEXT
+========================================================= */
+
+.startText {
+
+    transition:
+        opacity .25s,
+        visibility .25s;
+}
+
+
+.startText.hidden {
+
+    opacity: 0;
+
+    visibility: hidden;
+}
+
+
+.title {
+
+    padding-top: 45px;
+
+    font-size: clamp(35px, 6vw, 65px);
+
+    font-weight: bold;
+
+    color: #fff;
+
+    letter-spacing: 3px;
+
+    text-shadow:
+        6px 6px 0 #1c5c91,
+        -2px -2px 0 #17476e,
+        2px -2px 0 #17476e,
+        -2px 2px 0 #17476e;
+}
+
+
+.subtitle {
+
+    display: inline-block;
+
+    margin-top: 12px;
+
+    color: #fff;
+
+    background: #245f92;
+
+    border: 5px solid #111;
+
+    box-shadow:
+        5px 5px 0 #111;
+
+    padding: 8px 16px;
+
+    font-size: 19px;
+
+    font-weight: bold;
+
+    letter-spacing: 2px;
+
+    text-shadow:
+        2px 2px 0 #111;
+}
+
+
+/* =========================================================
+   POKEBALL
+========================================================= */
+
+.pokeballWrapper {
+
+    position: absolute;
+
+    left: 50%;
+
+    top: 280px;
+
+    transform: translateX(-50%);
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    z-index: 5;
+}
+
+
+.pokeball {
+
+    width: 105px;
+    height: 105px;
+
+    border-radius: 50%;
+
+    background:
+        linear-gradient(
+            to bottom,
+            #e53935 0%,
+            #e53935 47%,
+            #111 47%,
+            #111 54%,
+            #f4f4f4 54%,
+            #f4f4f4 100%
+        );
+
+    border: 8px solid #090909;
+
+    position: relative;
+
+    cursor: pointer;
+
+    box-shadow:
+        8px 8px 0 #050505;
+
+    transition:
+        transform .12s,
+        filter .2s;
+
+    z-index: 10;
+}
+
+
+.pokeball::before {
+
+    content: "";
+
+    position: absolute;
+
+    width: 25px;
+    height: 8px;
+
+    background: rgba(255,255,255,.55);
+
+    top: 14px;
+    left: 19px;
+
+    box-shadow:
+        12px 0 0 rgba(255,255,255,.35);
+}
+
+
+.pokeball::after {
+
+    content: "";
+
+    position: absolute;
+
+    width: 34px;
+    height: 34px;
+
+    background: #f1f1f1;
+
+    border: 6px solid #111;
+
+    border-radius: 50%;
+
+    left: 50%;
+    top: 50%;
+
+    transform: translate(-50%, -50%);
+
+    box-shadow:
+        inset 0 0 0 4px #bbb;
+}
+
+
+.pokeball:hover {
+    transform: scale(1.05);
+}
+
+
+.pokeball:active {
+    transform: scale(.94);
+}
+
+
+.ballHint {
+
+    margin-top: 10px;
+
+    background: rgba(17,17,17,.95);
+
+    border: 5px solid #111;
+
+    box-shadow:
+        5px 5px 0 #111;
+
+    padding: 7px 12px;
+
+    color: #fff;
+
+    font-size: 14px;
+
+    font-weight: bold;
+
+    letter-spacing: 1px;
+
+    white-space: nowrap;
+
+    transition:
+        opacity .25s,
+        visibility .25s;
+}
+
+
+.ballHint.hidden {
+
+    opacity: 0;
+
+    visibility: hidden;
+}
+
+
+/* =========================================================
+   BLASTOISE
+========================================================= */
+
+.blastoise {
+
+    position: absolute;
+
+    width: 570px;
+
+    max-width: 78%;
+
+    left: 50%;
+
+    top: -70px;
+
+    transform:
+        translateX(-50%)
+        scale(.72);
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    z-index: 2;
+
+    transition:
+        opacity .45s,
+        transform .55s;
+
+    filter:
+        drop-shadow(12px 12px 0 rgba(0,0,0,.5));
+}
+
+
+#startScreen.open .blastoise {
+
+    opacity: 1;
+
+    transform:
+        translateX(-50%)
+        scale(1.12);
+}
+
+
+/* =========================================================
+   PRESS ENTER
+========================================================= */
+
+.startButton {
+
+    position: absolute;
+
+    bottom: 30px;
+
+    left: 50%;
+
+    transform: translateX(-50%) !important;
+
+    font-size: 24px;
+
+    padding: 16px 45px;
+
+    z-index: 8;
+
+    cursor: pointer;
+
+    transition:
+        transform .1s,
+        box-shadow .1s;
+}
+
+
+.startButton:hover {
+
+    transform:
+        translateX(-50%)
+        translateY(-2px) !important;
+
+    box-shadow:
+        8px 10px 0 #050505;
+}
+
+
+.startButton:active {
+
+    transform:
+        translateX(-50%)
+        translateY(4px) !important;
+
+    box-shadow:
+        4px 4px 0 #050505;
+}
+
+
+/* =========================================================
+   SHAKE
+========================================================= */
+
+@keyframes pokemonShake {
+
+    0% { transform: translate(0,0); }
+    10% { transform: translate(-8px,3px); }
+    20% { transform: translate(7px,-4px); }
+    30% { transform: translate(-7px,-3px); }
+    40% { transform: translate(8px,4px); }
+    50% { transform: translate(-5px,-4px); }
+    60% { transform: translate(6px,2px); }
+    70% { transform: translate(-5px,3px); }
+    80% { transform: translate(4px,-2px); }
+    90% { transform: translate(-2px,1px); }
+    100% { transform: translate(0,0); }
+
+}
+
+
+.screen.shaking {
+    animation: pokemonShake .55s steps(2);
+}
+
+
+/* =========================================================
+   LOADING SCREEN
+========================================================= */
+
+#loadingScreen {
+
+    background:
+        radial-gradient(
+            circle at center,
+            #292929 0%,
+            #111 65%,
+            #050505 100%
+        );
+
+    color: #f7d046;
+
+    display: none;
+
+    justify-content: center;
+
+    align-items: center;
+
+    text-align: center;
+}
+
+
+#loadingScreen.active {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+}
+
+
+.loadingContainer {
+
+    width: 80%;
+
+    max-width: 650px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    margin: 0 auto;
+}
+
+
+.loadingTitle {
+
+    font-size: 42px;
+
+    font-weight: bold;
+
+    letter-spacing: 4px;
+
+    text-shadow:
+        5px 5px 0 #333;
+
+    margin-bottom: 18px;
+}
+
+
+.loadingText {
+
+    color: white;
+
+    font-size: 18px;
+
+    letter-spacing: 2px;
+
+    margin-bottom: 28px;
+}
+
+
+.loadingBar {
+
+    width: 100%;
+
+    height: 36px;
+
+    border: 7px solid #080808;
+
+    background: #111;
+
+    box-shadow:
+        8px 8px 0 #000;
+
+    padding: 4px;
+}
+
+
+.loadingFill {
+
+    width: 0%;
+
+    height: 100%;
+
+    background: #f7d046;
+
+    box-shadow:
+        0 0 12px #f7d046;
+
+    animation:
+        loadingProgress 2.5s linear forwards;
+}
+
+
+@keyframes loadingProgress {
+
+    from {
+        width: 0%;
+    }
+
+    to {
+        width: 100%;
+    }
+
+}
+
+
+/* =========================================================
+   LEVEL SELECT
+========================================================= */
+
+#levelScreen {
+
+    background:
+        linear-gradient(
+            #65c6f2 0 55%,
+            #8bd267 55% 100%
+        );
+
+    display: none;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding: 25px 40px;
+}
+
+
+#levelScreen.active {
+    display: flex;
+}
+
+
+.levelTitle {
+
+    text-align: center;
+
+    margin: 0 0 10px;
+
+    font-size: 38px;
+
+    color: #fff;
+
+    letter-spacing: 3px;
+
+    text-shadow:
+        5px 5px 0 #24547a;
+}
+
+
+.levelSubtitle {
+
+    text-align: center;
+
+    margin: 0 auto 24px;
+
+    color: #fff;
+
+    background: #24547a;
+
+    border: 5px solid #111;
+
+    padding: 7px 15px;
+
+    font-size: 15px;
+
+    font-weight: bold;
+
+    letter-spacing: 2px;
+}
+
+
+/* =========================================================
+   LEVEL GRID
+========================================================= */
+
+.levels {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3,1fr);
+
+    gap: 25px;
+
+    width: 100%;
+
+    max-width: 850px;
+
+    margin: 0 auto;
+
+    align-items: stretch;
+}
+
+
+.level {
+
+    background: #f4d35e;
+
+    color: #111;
+
+    border: 8px solid #080808;
+
+    box-shadow:
+        9px 9px 0 #050505;
+
+    padding: 22px 15px;
+
+    text-align: center;
+
+    font-size: 18px;
+
+    font-weight: bold;
+
+    min-height: 190px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: center;
+
+    position: relative;
+
+    cursor: pointer;
+
+    transition:
+        transform .12s,
+        background .12s;
+}
+
+
+.level.selected {
+
+    background: #fff;
+
+    color: #111;
+
+    transform:
+        translate(-4px,-4px);
+
+    box-shadow:
+        9px 9px 0 #050505,
+        0 0 0 5px #f7d046;
+}
+
+
+.level.selected::before {
+
+    content: "▶";
+
+    position: absolute;
+
+    left: 12px;
+
+    top: 12px;
+
+    font-size: 24px;
+
+    color: #e53935;
+}
+
+
+.level img {
+
+    width: 72px;
+
+    height: 72px;
+
+    object-fit: contain;
+
+    margin-bottom: 12px;
+
+    display: block;
+}
+
+
+/* =========================================================
+   CONTENT SCREEN
+========================================================= */
+
+#contentScreen {
+
+    background: #7bc65b;
+
+    padding: 25px;
+}
+
+
+.header {
+
+    background: #f7d046;
+
+    color: #111;
+
+    border: 7px solid #080808;
+
+    box-shadow:
+        7px 7px 0 #050505;
+
+    padding: 14px 18px;
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+}
+
+
+.header h2 {
+    margin: 0;
+    font-size: 25px;
+}
+
+
+.contentArea {
+
+    margin-top: 25px;
+
+    height: 500px;
+
+    background: #f4f1df;
+
+    color: #151515;
+
+    border: 8px solid #090909;
+
+    box-shadow:
+        8px 8px 0 #050505;
+
+    overflow-y: auto;
+
+    padding: 35px;
+}
+
+
+.contentArea::-webkit-scrollbar {
+    width: 18px;
+}
+
+
+.contentArea::-webkit-scrollbar-track {
+    background: #111;
+}
+
+
+.contentArea::-webkit-scrollbar-thumb {
+    background: #f7d046;
+    border: 4px solid #111;
+}
+
+
+.contentArea h3 {
+
+    margin-top: 0;
+
+    color: #245ca5;
+
+    font-size: 29px;
+
+    text-shadow:
+        2px 2px 0 #bbb;
+}
+
+
+.contentArea p {
+
+    font-size: 18px;
+
+    line-height: 1.8;
+}
+
+
+/* =========================================================
+   INFO CARDS
+========================================================= */
+
+.infoCard {
+
+    background: #fff;
+
+    border: 6px solid #111;
+
+    box-shadow:
+        6px 6px 0 #111;
+
+    padding: 20px;
+
+    margin: 25px 0;
+}
+
+
+.infoCard h4 {
+
+    margin-top: 0;
+
+    font-size: 21px;
+}
+
+
+/* =========================================================
+   MEMORY GALLERY
+========================================================= */
+
+.memoryGallery {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2,1fr);
+
+    gap: 25px;
+
+    margin-top: 20px;
+}
+
+
+.memoryCard {
+
+    background: #fff;
+
+    border: 7px solid #111;
+
+    box-shadow:
+        8px 8px 0 #111;
+
+    padding: 12px;
+
+    cursor: pointer;
+
+    transition:
+        transform .15s;
+}
+
+
+.memoryCard:hover {
+
+    transform:
+        translate(-3px,-3px);
+}
+
+
+.memoryCard img {
+
+    width: 100%;
+
+    height: 220px;
+
+    object-fit: cover;
+
+    display: block;
+
+    border: 4px solid #222;
+}
+
+
+.memoryCaption {
+
+    padding: 12px 5px 8px;
+
+    font-weight: bold;
+
+    font-size: 16px;
+
+    text-align: center;
+}
+
+
+/* =========================================================
+   IMAGE MODAL
+========================================================= */
+
+.imageModal {
+
+    display: none;
+
+    position: fixed;
+
+    inset: 0;
+
+    background: rgba(0,0,0,.88);
+
+    z-index: 100;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding: 30px;
+}
+
+
+.imageModal.active {
+    display: flex;
+}
+
+
+.imageModalContent {
+
+    max-width: 90vw;
+
+    max-height: 85vh;
+
+    background: #fff;
+
+    border: 9px solid #111;
+
+    box-shadow:
+        12px 12px 0 #000;
+
+    padding: 10px;
+
+    position: relative;
+
+    text-align: center;
+}
+
+
+.imageModalContent img {
+
+    max-width: 82vw;
+
+    max-height: 70vh;
+
+    display: block;
+
+    margin: 0 auto;
+}
+
+
+.modalButtons {
+
+    margin-top: 12px;
+
+    display: flex;
+
+    justify-content: center;
+
+    gap: 12px;
+}
+
+
+.modalButtons button {
+
+    font-size: 15px;
+
+    padding: 10px 16px;
+}
+
+
+.closeModal {
+
+    position: absolute;
+
+    right: -20px;
+
+    top: -20px;
+
+    width: 48px;
+
+    height: 48px;
+
+    padding: 0;
+
+    font-size: 25px;
+
+    line-height: 35px;
+
+    z-index: 5;
+}
+
+
+/* =========================================================
+   THANK YOU
+========================================================= */
+
+#thankyouScreen {
+
+    background:
+        linear-gradient(
+            #64c3ed 0 60%,
+            #77c65a 60% 100%
+        );
+
+    text-align: center;
+
+    padding: 30px 40px 45px;
+}
+
+
+.thankTitle {
+
+    font-size: 43px;
+
+    color: #fff;
+
+    letter-spacing: 2px;
+
+    text-shadow:
+        5px 5px 0 #24547a;
+
+    margin-bottom: 20px;
+}
+
+
+.thankBox {
+
+    background: #fff;
+
+    color: #151515;
+
+    border: 8px solid #080808;
+
+    box-shadow:
+        10px 10px 0 #050505;
+
+    max-width: 760px;
+
+    margin: 20px auto 25px;
+
+    padding: 30px;
+
+    text-align: left;
+
+    max-height: 350px;
+
+    overflow-y: auto;
+}
+
+
+.thankBox p {
+
+    font-size: 18px;
+
+    line-height: 1.8;
+}
+
+
+.thankBox::-webkit-scrollbar {
+    width: 18px;
+}
+
+
+.thankBox::-webkit-scrollbar-track {
+    background: #111;
+}
+
+
+.thankBox::-webkit-scrollbar-thumb {
+
+    background: #f7d046;
+
+    border: 4px solid #111;
+}
+
+
+/* =========================================================
+   QUEST COMPLETE — STATIONARY
+========================================================= */
+
+#completeScreen {
+
+    background:
+        radial-gradient(
+            circle at 50% 30%,
+            #b7ed7d 0%,
+            #72c95b 30%,
+            #367d3b 65%,
+            #16331d 100%
+        );
+
+    text-align: center;
+
+    display: none;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding: 25px;
+
+    position: relative;
+}
+
+
+#completeScreen.active {
+    display: flex;
+}
+
+
+/* =========================================================
+   STATIONARY VICTORY RAYS
+========================================================= */
+
+#completeScreen::before {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    background:
+        repeating-conic-gradient(
+            from 0deg,
+            rgba(255,255,255,.06) 0deg 8deg,
+            transparent 8deg 20deg
+        );
+
+    pointer-events: none;
+
+    z-index: 0;
+}
+
+
+/* =========================================================
+   STARS
+========================================================= */
+
+.completeStars {
+
+    position: relative;
+
+    z-index: 2;
+
+    color: #f7d046;
+
+    font-size: 25px;
+
+    letter-spacing: 12px;
+
+    margin-bottom: 4px;
+
+    text-shadow:
+        3px 3px 0 #333;
+}
+
+
+.completeTitle {
+
+    position: relative;
+
+    z-index: 2;
+
+    color: #f7d046;
+
+    font-size: clamp(38px, 5vw, 58px);
+
+    letter-spacing: 4px;
+
+    text-shadow:
+        6px 6px 0 #333,
+        0 0 18px rgba(247,208,70,.65);
+
+    margin: 0 0 14px;
+}
+
+
+/* =========================================================
+   MAIN VICTORY CARD
+========================================================= */
+
+.completePanel {
+
+    position: relative;
+
+    z-index: 2;
+
+    background: #f4f1df;
+
+    color: #111;
+
+    border: 9px solid #080808;
+
+    box-shadow:
+        12px 12px 0 #050505;
+
+    width: 720px;
+
+    max-width: 90%;
+
+    padding: 20px 28px;
+
+    margin-bottom: 20px;
+
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   TOP BLUE ARCADE STRIP
+========================================================= */
+
+.completePanel::before {
+
+    content: "★ ★ ★  QUEST RESULTS  ★ ★ ★";
+
+    display: block;
+
+    background: #245ca5;
+
+    color: white;
+
+    border: 5px solid #111;
+
+    padding: 7px;
+
+    margin-bottom: 15px;
+
+    font-weight: bold;
+
+    letter-spacing: 2px;
+
+    box-shadow:
+        4px 4px 0 #111;
+}
+
+
+.completePanelTop {
+
+    color: #245ca5;
+
+    font-size: 18px;
+
+    font-weight: bold;
+
+    letter-spacing: 3px;
+
+    margin-bottom: 8px;
+}
+
+
+.completeText {
+
+    font-size: 18px;
+
+    line-height: 1.55;
+
+    margin: 0;
+}
+
+
+.completeText strong {
+
+    color: #245ca5;
+
+    font-size: 23px;
+
+    text-shadow:
+        2px 2px 0 #bbb;
+}
+
+
+.completeBadge {
+
+    display: inline-block;
+
+    margin-top: 14px;
+
+    padding: 8px 18px;
+
+    background: #f7d046;
+
+    border: 5px solid #111;
+
+    box-shadow:
+        5px 5px 0 #111;
+
+    font-weight: bold;
+
+    font-size: 15px;
+}
+
+
+/* =========================================================
+   SHUTDOWN BUTTON
+========================================================= */
+
+.completeButton {
+
+    position: relative;
+
+    z-index: 2;
+
+    font-size: 20px;
+
+    padding: 13px 28px;
+
+    margin-top: 0;
+
+    background: #f7d046;
+}
+
+
+.completeButton:hover {
+
+    transform:
+        translate(-2px,-2px);
+
+}
+
+
+/* =========================================================
+   SHUTDOWN — SHORTER
+========================================================= */
+
+#shutdownScreen {
+
+    background:
+        radial-gradient(
+            circle at center,
+            #151515 0%,
+            #050505 75%
+        );
+
+    color: #f7d046;
+
+    text-align: center;
+
+    display: none;
+
+    justify-content: center;
+
+    align-items: center;
+
+    flex-direction: column;
+
+    padding: 30px;
+}
+
+
+#shutdownScreen.active {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+}
+
+
+.shutdownText {
+
+    font-size: 27px;
+
+    line-height: 1.6;
+
+    letter-spacing: 3px;
+
+    text-shadow:
+        3px 3px 0 #333;
+
+    margin: 0;
+}
+
+
+.shutdownBar {
+
+    width: 500px;
+
+    max-width: 75%;
+
+    height: 26px;
+
+    margin: 18px auto;
+
+    border: 6px solid #f7d046;
+
+    padding: 3px;
+}
+
+
+.shutdownFill {
+
+    width: 0%;
+
+    height: 100%;
+
+    background: #f7d046;
+
+    animation:
+        shutdown 2s linear forwards;
+}
+
+
+@keyframes shutdown {
+
+    from {
+        width: 0%;
+    }
+
+    to {
+        width: 100%;
+    }
+
+}
+
+
+#shutdownMessage {
+
+    font-size: 17px;
+
+    line-height: 1.5;
+
+    margin-top: 4px;
+}
+
+
+.endLink {
+
+    display: none;
+
+    margin-top: 18px;
+}
+
+
+.endLink a {
+
+    display: inline-block;
+
+    padding: 11px 20px;
+
+    background: #d6b52f;
+
+    color: #111;
+
+    border: 6px solid #080808;
+
+    box-shadow:
+        7px 7px 0 #333;
+
+    text-decoration: none;
+
+    font-weight: bold;
+
+    font-size: 16px;
+}
+
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+button {
+
+    font-family: "Courier New", monospace;
+
+    background: #f7d046;
+
+    color: #111;
+
+    border: 7px solid #080808;
+
+    box-shadow:
+        8px 8px 0 #050505;
+
+    padding: 14px 25px;
+
+    font-size: 18px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+
+button:hover {
+
+    transform:
+        translate(-2px,-2px);
+
+    box-shadow:
+        10px 10px 0 #050505;
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media(max-width:750px) {
+
+    .game {
+
+        max-width: 96vw;
+
+        height: 650px;
+
+        padding: 15px;
+
+        margin: 45px auto;
+    }
+
+
+    .screen {
+        height: 580px;
+    }
+
+
+    #levelScreen {
+        padding: 20px;
+    }
+
+
+    .levels {
+
+        grid-template-columns: 1fr;
+
+        gap: 12px;
+
+        max-width: 500px;
+    }
+
+
+    .level {
+
+        min-height: 105px;
+
+        padding: 12px;
+    }
+
+
+    .level img {
+
+        width: 50px;
+
+        height: 50px;
+
+        margin-bottom: 5px;
+    }
+
+
+    .levelTitle {
+        font-size: 30px;
+    }
+
+
+    .title {
+        font-size: 40px;
+    }
+
+
+    .pokeballWrapper {
+        top: 305px;
+    }
+
+
+    .pokeball {
+
+        width: 90px;
+
+        height: 90px;
+    }
+
+
+    .blastoise {
+
+        width: 430px;
+
+        max-width: 85%;
+
+        top: 35px;
+    }
+
+
+    .contentArea {
+        padding: 20px;
+    }
+
+
+    .memoryGallery {
+        grid-template-columns: 1fr;
+    }
+
+
+    .game::before {
+
+        font-size: 12px;
+
+        padding: 6px 12px;
+    }
+
+
+    .loadingTitle {
+        font-size: 30px;
+    }
+
+
+    .completeTitle {
+        font-size: 35px;
+    }
+
+
+    .completePanel {
+        padding: 15px;
+    }
+
+
+    .completePanel::before {
+        font-size: 12px;
+    }
+
+
+    .completeText {
+        font-size: 16px;
+    }
+
+
+    .shutdownText {
+        font-size: 21px;
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="game">
+
+    <div class="arcadeLight left"></div>
+    <div class="arcadeLight right"></div>
+
+
+<!-- =====================================================
+     AUDIO
+===================================================== -->
+
+<audio
+    id="themeMusic"
+    src="assets/theme.mp3"
+    loop
+    preload="auto"
+></audio>
+
+
+<audio
+    id="clickSound"
+    src="assets/click.mp3"
+    preload="auto"
+></audio>
+
+
+<audio
+    id="scrollSound"
+    src="assets/scroll.mp3"
+    preload="auto"
+></audio>
+
+
+<audio
+    id="breakSound"
+    src="assets/break.mp3"
+    preload="auto"
+></audio>
+
+
+<audio
+    id="loadingSound"
+    src="assets/foo.mp3"
+    preload="auto"
+></audio>
+
+
+<audio
+    id="gameoverSound"
+    src="assets/gameover.mp3"
+    preload="auto"
+></audio>
+
+
+<!-- =====================================================
+     START SCREEN
+===================================================== -->
+
+<section
+    id="startScreen"
+    class="screen active"
+>
+
+    <div class="cloud cloud1"></div>
+    <div class="cloud cloud2"></div>
+
+
+    <img
+        src="assets/blastoise.png"
+        class="blastoise"
+        alt="Blastoise"
+    >
+
+
+    <div
+        class="startText"
+        id="startText"
+    >
+
+        <div class="title">
+
+            TIM'S<br>
+            CO-OP QUEST
+
+        </div>
+
+
+        <div class="subtitle">
+
+            ★ SURGENOR HYUNDAI ★
+
+        </div>
+
+    </div>
+
+
+    <div class="pokeballWrapper">
+
+        <div
+            class="pokeball"
+            id="pokeball"
+            onclick="handlePokeballClick()"
+        ></div>
+
+
+        <div
+            class="ballHint"
+            id="ballHint"
+        >
+
+            CLICK THE POKÉ BALL!
+
+        </div>
+
+    </div>
+
+
+    <button
+        class="startButton"
+        onclick="startGame()"
+    >
+
+        ▶ PRESS ENTER
+
+    </button>
+
+</section>
+
+
+<!-- =====================================================
+     LOADING SCREEN
+===================================================== -->
+
+<section
+    id="loadingScreen"
+    class="screen"
+>
+
+    <div class="loadingContainer">
+
+        <div class="loadingTitle">
+
+            LOADING QUEST...
+
+        </div>
+
+
+        <div class="loadingText">
+
+            PREPARING TIM'S CO-OP QUEST
+
+        </div>
+
+
+        <div class="loadingBar">
+
+            <div class="loadingFill"></div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     LEVEL SELECT
+===================================================== -->
+
+<section
+    id="levelScreen"
+    class="screen"
+>
+
+    <div class="levelTitle">
+
+        SELECT YOUR LEVEL
+
+    </div>
+
+
+    <div class="levelSubtitle">
+
+        ← → TO MOVE &nbsp;&nbsp; ENTER TO SELECT
+
+    </div>
+
+
+    <div class="levels">
+
+
+        <div
+            class="level selected"
+            data-section="memories"
+        >
+
+            <img
+                src="assets/steeringwheel.png"
+                alt="Steering wheel"
+            >
+
+            MEMORIES
+
+        </div>
+
+
+        <div
+            class="level"
+            data-section="skills"
+        >
+
+            <img
+                src="assets/yoshi.png"
+                alt="Yoshi"
+            >
+
+            WHAT I LEARNED
+
+        </div>
+
+
+        <div
+            class="level"
+            data-section="thankyou"
+        >
+
+            <img
+                src="assets/charizard.png"
+                alt="Charizard"
+            >
+
+            THANK YOU
+
+        </div>
+
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     CONTENT
+===================================================== -->
+
+<section
+    id="contentScreen"
+    class="screen"
+>
+
+    <div class="header">
+
+        <h2 id="contentTitle">
+
+            MEMORIES
+
+        </h2>
+
+        <div>
+
+            ESC = BACK
+
+        </div>
+
+    </div>
+
+
+    <div
+        class="contentArea"
+        id="contentArea"
+    ></div>
+
+</section>
+
+
+<!-- =====================================================
+     IMAGE MODAL
+===================================================== -->
+
+<div
+    class="imageModal"
+    id="imageModal"
+    onclick="closeImageModal(event)"
+>
+
+    <div
+        class="imageModalContent"
+        onclick="event.stopPropagation()"
+    >
+
+        <button
+            class="closeModal"
+            onclick="closeImageModal()"
+        >
+
+            ×
+
+        </button>
+
+
+        <img
+            id="modalImage"
+            src=""
+            alt="Memory"
+        >
+
+
+        <div class="modalButtons">
+
+            <button onclick="downloadCurrentImage()">
+
+                DOWNLOAD PHOTO
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     THANK YOU
+===================================================== -->
+
+<section
+    id="thankyouScreen"
+    class="screen"
+>
+
+    <div class="thankTitle">
+
+        THANK YOU, TIM!
+
+    </div>
+
+
+    <div
+        class="thankBox"
+        id="thankBox"
+    >
+
+        <p>
+            Halo Tim!!
+        </p>
+
+
+        <p>
+            I just wanted to say thank you for everything
+            during my time here at co-op. I really appreciate you
+            encouraging me, especially during the times
+            when Ryan was a little scary LOL and I wasn't
+            feeling too sure of myself.
+        </p>
+
+
+        <p>
+            Thanks for letting me actually work with you
+            and get involved instead of just standing
+            around watching. Being able to work alongside
+            you made the placement way more meaningful
+            and gave me a much better idea of what working
+            as a technician is actually like.
+        </p>
+
+
+        <p>
+            I really appreciate all the advice, patience,
+            and encouragement you gave me throughout the
+            placement. You made it easier to ask questions,
+            try things out, and learn from my mistakes.
+        </p>
+
+
+        <p>
+            A lot of what I learned during co-op is stuff
+            I'll actually remember, and I'm glad I got the
+            chance to experience it with you.
+        </p>
+
+
+        <p>
+            Thanks for everything, brodie hahah!
+            And also heh...
+            I am almost done Cyberpunk!!
+        </p>
+
+
+        <p>
+            <strong>— Vivian! :))</strong>
+        </p>
+
+    </div>
+
+
+    <button onclick="finishThankYou()">
+
+        CLICK HERE TO FINISH QUEST
+
+    </button>
+
+</section>
+
+
+<!-- =====================================================
+     COMPLETE
+===================================================== -->
+
+<section
+    id="completeScreen"
+    class="screen"
+>
+
+    <div class="completeStars">
+
+        ★ ★ ★
+
+    </div>
+
+
+    <div class="completeTitle">
+
+        QUEST COMPLETE!
+
+    </div>
+
+
+    <div class="completePanel">
+
+        <div class="completePanelTop">
+
+            ★ PLAYER 1 — QUEST CLEARED ★
+
+        </div>
+
+
+        <p class="completeText">
+
+            YOU'VE COMPLETED
+
+            <br>
+
+            <strong>TIM'S CO-OP QUEST</strong>
+
+            <br><br>
+
+            THANK YOU FOR PLAYING!
+
+        </p>
+
+
+        <div class="completeBadge">
+
+            🏆 SURGENOR HYUNDAI — 100% COMPLETE
+
+        </div>
+
+    </div>
+
+
+    <button
+        class="completeButton"
+        onclick="shutdownGame()"
+    >
+
+        ⏻ SHUT DOWN
+
+    </button>
+
+</section>
+
+
+<!-- =====================================================
+     SHUTDOWN
+===================================================== -->
+
+<section
+    id="shutdownScreen"
+    class="screen"
+>
+
+    <div class="shutdownText">
+
+        SAVING QUEST...
+
+        <br>
+
+        PLEASE WAIT...
+
+    </div>
+
+
+    <div class="shutdownBar">
+
+        <div class="shutdownFill"></div>
+
+    </div>
+
+
+    <div
+        id="shutdownMessage"
+        style="display:none;"
+    >
+
+        SYSTEM OFFLINE
+
+        <br>
+
+        SEE YOU NEXT TIME!
+
+
+        <div class="endLink">
+
+            <a
+                href="https://www.youtube.com/watch?si=Vgg61zcAv97xUlsl&v=bsMzjwhk0HI&feature=youtu.be"
+                target="_blank"
+            >
+
+                ▶ CONTINUE TO NEXT GAME
+
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   AUDIO
+========================================================= */
+
+const themeMusic =
+    document.getElementById("themeMusic");
+
+const clickSound =
+    document.getElementById("clickSound");
+
+const scrollSound =
+    document.getElementById("scrollSound");
+
+const breakSound =
+    document.getElementById("breakSound");
+
+const loadingSound =
+    document.getElementById("loadingSound");
+
+const gameoverSound =
+    document.getElementById("gameoverSound");
+
+
+let themePlaying = false;
+
+
+function playSound(sound) {
+
+    if (!sound) return;
+
+    sound.currentTime = 0;
+
+    sound.play().catch(() => {});
+
+}
+
+
+/* =========================================================
+   THEME MUSIC
+========================================================= */
+
+function startThemeMusic() {
+
+    if (!themeMusic) return;
+
+    if (themePlaying) {
+        return;
+    }
+
+
+    themePlaying = true;
+
+    themeMusic.volume = 0.35;
+
+
+    const playPromise =
+        themeMusic.play();
+
+
+    if (playPromise !== undefined) {
+
+        playPromise.catch(() => {
+
+            themePlaying = false;
+
+        });
+
+    }
+
+}
+
+
+/* =========================================================
+   STOP THEME MUSIC
+========================================================= */
+
+function stopThemeMusic() {
+
+    if (!themeMusic) return;
+
+
+    themeMusic.pause();
+
+    themeMusic.currentTime = 0;
+
+    themePlaying = false;
+
+}
+
+
+/* =========================================================
+   GAME STATE
+========================================================= */
+
+let currentLevel = 0;
+
+let currentSection = "";
+
+let levelItems = [];
+
+let levelScreenActive = false;
+
+let gameStarted = false;
+
+let loadingActive = false;
+
+
+/* =========================================================
+   IMAGE DOWNLOAD STATE
+========================================================= */
+
+let currentImageSrc = "";
+
+
+/* =========================================================
+   POKEBALL STATE
+========================================================= */
+
+let pokeballClicks = 0;
+
+let pokeballOpened = false;
+
+
+/* =========================================================
+   POKEBALL CLICK
+========================================================= */
+
+function handlePokeballClick() {
+
+    if (pokeballOpened) {
+        return;
+    }
+
+
+    playSound(breakSound);
+
+    pokeballClicks++;
+
+
+    const pokeball =
+        document.getElementById("pokeball");
+
+
+    pokeball.style.transform =
+        "scale(.94)";
+
+
+    setTimeout(() => {
+
+        if (!pokeballOpened) {
+
+            pokeball.style.transform = "";
+
+        }
+
+    },100);
+
+
+    const hint =
+        document.getElementById("ballHint");
+
+
+    if (pokeballClicks === 1) {
+
+        hint.textContent =
+            "ONE MORE...";
+
+    }
+
+
+    if (pokeballClicks === 2) {
+
+        hint.textContent =
+            "ONE MORE CLICK...";
+
+    }
+
+
+    if (pokeballClicks >= 3) {
+
+        openPokeball();
+
+    }
+
+}
+
+
+/* =========================================================
+   OPEN POKEBALL
+========================================================= */
+
+function openPokeball() {
+
+    if (pokeballOpened) {
+        return;
+    }
+
+
+    pokeballOpened = true;
+
+
+    const startScreen =
+        document.getElementById("startScreen");
+
+
+    const startText =
+        document.getElementById("startText");
+
+
+    const hint =
+        document.getElementById("ballHint");
+
+
+    const pokeball =
+        document.getElementById("pokeball");
+
+
+    startText.classList.add("hidden");
+
+    hint.classList.add("hidden");
+
+
+    pokeball.style.opacity = "0";
+
+    pokeball.style.transform =
+        "scale(1.5)";
+
+
+    startScreen.classList.add("open");
+
+    startScreen.classList.remove("shaking");
+
+
+    void startScreen.offsetWidth;
+
+
+    startScreen.classList.add("shaking");
+
+
+    setTimeout(() => {
+
+        pokeball.style.display =
+            "none";
+
+    },350);
+
+}
+
+
+/* =========================================================
+   CONTENT
+========================================================= */
+
+const content = {
+
+    memories: {
+
+        title: "MEMORIES",
+
+        pages: [
+
+            {
+
+                title: "CO-OP MEMORIES",
+
+                text: `
+
+                    <p>
+                        A few photos from my time at
+                        Surgenor Hyundai!
+                    </p>
+
+
+                    <div class="memoryGallery">
+
+
+                        <div
+                            class="memoryCard"
+                            onclick="openImage('assets/tim1.jpg')"
+                        >
+
+                            <img
+                                src="assets/tim1.jpg"
+                                alt="Tim memory"
+                            >
+
+                            <div class="memoryCaption">
+
+                                ELECTRICALNESS
+
+                            </div>
+
+                        </div>
+
+
+                        <div
+                            class="memoryCard"
+                            onclick="openImage('assets/tim2.jpg')"
+                        >
+
+                            <img
+                                src="assets/tim2.jpg"
+                                alt="Tim memory"
+                            >
+
+                            <div class="memoryCaption">
+
+                                SUPER DUPER COOL THINGY MOTOR
+
+                            </div>
+
+                        </div>
+
+
+                        <div
+                            class="memoryCard"
+                            onclick="openImage('assets/tim3.jpg')"
+                        >
+
+                            <img
+                                src="assets/tim3.jpg"
+                                alt="Tim memory"
+                            >
+
+                            <div class="memoryCaption">
+
+                                BACK WHEN YOU WERE CRASHING OUT ON THIS PART LOL
+
+                            </div>
+
+                        </div>
+
+
+                        <div
+                            class="memoryCard"
+                            onclick="openImage('assets/tim4.jpg')"
+                        >
+
+                            <img
+                                src="assets/tim4.jpg"
+                                alt="Tim memory"
+                            >
+
+                            <div class="memoryCaption">
+
+                                ME AND TIM
+
+                            </div>
+
+                        </div>
+
+
+                    </div>
+
+                `
+
+            }
+
+        ]
+
+    },
+
+
+    skills: {
+
+        title: "WHAT I LEARNED",
+
+        pages: [
+
+            {
+
+                title: "SKILLS UNLOCKED!",
+
+                text: `
+
+                    <div class="infoCard">
+
+                        <h4>
+                            - TECHNICAL SKILLS
+                        </h4>
+
+                        <p>
+                            My co-op helped me develop
+                            technical skills and become
+                            more comfortable working around
+                            professional tools, equipment
+                            and vehicles.
+                        </p>
+
+                    </div>
+
+
+                    <div class="infoCard">
+
+                        <h4>
+                            - PROBLEM SOLVING
+                        </h4>
+
+                        <p>
+                            I learned that diagnosing a
+                            problem properly is just as
+                            important as knowing how to
+                            fix it.
+                        </p>
+
+                    </div>
+
+                `
+
+            },
+
+
+            {
+
+                title: "! COMMUNICATION",
+
+                text: `
+
+                    <div class="infoCard">
+
+                        <h4>
+                            - WORKING WITH OTHERS
+                        </h4>
+
+                        <p>
+                            Something that stood out to me
+                            was how much communication happens
+                            in an automotive shop (from the sales reps, to the advisors, to parts department, and to the technicians).
+                        </p>
+
+                        <p>
+                            Technicians need to communicate
+                            about repairs, diagnoses, tools,
+                            vehicles and what needs to happen
+                            next.
+                        </p>
+
+                    </div>
+
+                `
+
+            },
+
+
+            {
+
+                title: "! MY BIGGEST LESSON",
+
+                text: `
+
+                    <div class="infoCard">
+
+                        <h4>
+                            - MORE THAN FIXING CARS
+                        </h4>
+
+                        <p>
+                            The biggest thing I learned was
+                            that being a technician isn't
+                            just about knowing how to fix
+                            a vehicle.
+                        </p>
+
+                        <p>
+                            It is also about diagnosing
+                            problems correctly, communicating
+                            with others, working safely and
+                            being willing to keep learning.
+                        </p>
+
+                    </div>
+
+                `
+
+            }
+
+        ]
+
+    }
+
+};
+
+
+/* =========================================================
+   SCREEN CONTROL
+========================================================= */
+
+function showScreen(id) {
+
+    document
+        .querySelectorAll(".screen")
+        .forEach(screen => {
+
+            screen.classList.remove("active");
+
+        });
+
+
+    document
+        .getElementById(id)
+        .classList.add("active");
+
+}
+
+
+/* =========================================================
+   START GAME
+========================================================= */
+
+function startGame() {
+
+    if (gameStarted || loadingActive) {
+        return;
+    }
+
+
+    gameStarted = true;
+
+    loadingActive = true;
+
+
+    playSound(clickSound);
+
+
+    stopThemeMusic();
+
+
+    playSound(loadingSound);
+
+
+    showScreen("loadingScreen");
+
+
+    const loadingFill =
+        document.querySelector(".loadingFill");
+
+
+    loadingFill.style.animation = "none";
+
+    void loadingFill.offsetWidth;
+
+    loadingFill.style.animation =
+        "loadingProgress 2.5s linear forwards";
+
+
+    setTimeout(() => {
+
+        loadingActive = false;
+
+
+        startThemeMusic();
+
+
+        showScreen("levelScreen");
+
+
+        levelScreenActive = true;
+
+
+        levelItems =
+            Array.from(
+                document.querySelectorAll(".level")
+            );
+
+
+        currentLevel = 0;
+
+
+        updateLevelSelection();
+
+    },2500);
+
+}
+
+
+/* =========================================================
+   LEVEL SELECTION
+========================================================= */
+
+function updateLevelSelection() {
+
+    levelItems.forEach(
+        (item,index) => {
+
+            item.classList.toggle(
+                "selected",
+                index === currentLevel
+            );
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   SELECT LEVEL
+========================================================= */
+
+function selectCurrentLevel() {
+
+    playSound(clickSound);
+
+
+    const selected =
+        levelItems[currentLevel];
+
+
+    const section =
+        selected.dataset.section;
+
+
+    if(section === "thankyou") {
+
+        showScreen(
+            "thankyouScreen"
+        );
+
+        levelScreenActive = false;
+
+        return;
+
+    }
+
+
+    showContent(section);
+
+}
+
+
+/* =========================================================
+   SHOW CONTENT
+========================================================= */
+
+function showContent(section) {
+
+    currentSection =
+        section;
+
+
+    showScreen(
+        "contentScreen"
+    );
+
+
+    levelScreenActive = false;
+
+
+    loadContent(section);
+
+}
+
+
+/* =========================================================
+   LOAD CONTENT
+========================================================= */
+
+function loadContent(section) {
+
+    const data =
+        content[section];
+
+
+    const area =
+        document.getElementById(
+            "contentArea"
+        );
+
+
+    document.getElementById(
+        "contentTitle"
+    ).textContent =
+        data.title;
+
+
+    area.innerHTML = "";
+
+
+    data.pages.forEach(page => {
+
+        const block =
+            document.createElement("div");
+
+
+        block.innerHTML = `
+
+            <h3>
+                ${page.title}
+            </h3>
+
+            ${page.text}
+
+        `;
+
+
+        area.appendChild(block);
+
+    });
+
+
+    area.scrollTop = 0;
+
+}
+
+
+/* =========================================================
+   IMAGE MODAL
+========================================================= */
+
+function openImage(src) {
+
+    playSound(clickSound);
+
+
+    currentImageSrc = src;
+
+
+    const modal =
+        document.getElementById(
+            "imageModal"
+        );
+
+
+    const image =
+        document.getElementById(
+            "modalImage"
+        );
+
+
+    image.src = src;
+
+
+    modal.classList.add(
+        "active"
+    );
+
+}
+
+
+/* =========================================================
+   DOWNLOAD IMAGE
+========================================================= */
+
+function downloadCurrentImage() {
+
+    if (!currentImageSrc) {
+        return;
+    }
+
+
+    playSound(clickSound);
+
+
+    const link =
+        document.createElement("a");
+
+
+    link.href =
+        currentImageSrc;
+
+
+    link.download =
+        currentImageSrc
+            .split("/")
+            .pop();
+
+
+    document.body.appendChild(link);
+
+
+    link.click();
+
+
+    document.body.removeChild(link);
+
+}
+
+
+/* =========================================================
+   CLOSE IMAGE MODAL
+========================================================= */
+
+function closeImageModal(event) {
+
+    if(
+        event &&
+        event.target !==
+        document.getElementById(
+            "imageModal"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    playSound(clickSound);
+
+
+    document
+        .getElementById(
+            "imageModal"
+        )
+        .classList.remove(
+            "active"
+        );
+
+}
+
+
+/* =========================================================
+   FINISH QUEST
+========================================================= */
+
+function finishThankYou() {
+
+    playSound(clickSound);
+
+
+    showScreen(
+        "completeScreen"
+    );
+
+}
+
+
+/* =========================================================
+   SHUTDOWN
+========================================================= */
+
+function shutdownGame() {
+
+    playSound(clickSound);
+
+
+    stopThemeMusic();
+
+
+    playSound(gameoverSound);
+
+
+    showScreen(
+        "shutdownScreen"
+    );
+
+
+    document.getElementById(
+        "shutdownMessage"
+    ).style.display =
+        "none";
+
+
+    document.querySelector(
+        ".endLink"
+    ).style.display =
+        "none";
+
+
+    const fill =
+        document.querySelector(
+            ".shutdownFill"
+        );
+
+
+    fill.style.animation = "none";
+
+    void fill.offsetWidth;
+
+    fill.style.animation =
+        "shutdown 2s linear forwards";
+
+
+    setTimeout(() => {
+
+        document.getElementById(
+            "shutdownMessage"
+        ).style.display =
+            "block";
+
+
+        document.querySelector(
+            ".endLink"
+        ).style.display =
+            "block";
+
+    },2200);
+
+}
+
+
+/* =========================================================
+   KEYBOARD CONTROLS
+========================================================= */
+
+document.addEventListener(
+    "keydown",
+    function(event) {
+
+
+        /* ================================================
+           START SCREEN
+        ================================================ */
+
+        if(
+            document
+                .getElementById("startScreen")
+                .classList
+                .contains("active")
+        ) {
+
+            if(event.key === "Enter") {
+
+                event.preventDefault();
+
+                startGame();
+
+            }
+
+            return;
+
+        }
+
+
+        /* ================================================
+           LOADING SCREEN
+        ================================================ */
+
+        if(
+            document
+                .getElementById("loadingScreen")
+                .classList
+                .contains("active")
+        ) {
+
+            event.preventDefault();
+
+            return;
+
+        }
+
+
+        /* ================================================
+           LEVEL SELECT
+        ================================================ */
+
+        if(levelScreenActive) {
+
+
+            if(
+                event.key === "ArrowRight" ||
+                event.key === "ArrowDown"
+            ) {
+
+                event.preventDefault();
+
+
+                playSound(clickSound);
+
+
+                currentLevel++;
+
+
+                if(
+                    currentLevel >=
+                    levelItems.length
+                ) {
+
+                    currentLevel = 0;
+
+                }
+
+
+                updateLevelSelection();
+
+            }
+
+
+            if(
+                event.key === "ArrowLeft" ||
+                event.key === "ArrowUp"
+            ) {
+
+                event.preventDefault();
+
+
+                playSound(clickSound);
+
+
+                currentLevel--;
+
+
+                if(currentLevel < 0) {
+
+                    currentLevel =
+                        levelItems.length - 1;
+
+                }
+
+
+                updateLevelSelection();
+
+            }
+
+
+            if(event.key === "Enter") {
+
+                event.preventDefault();
+
+                selectCurrentLevel();
+
+            }
+
+        }
+
+
+        /* ================================================
+           CONTENT
+        ================================================ */
+
+        else if(
+            document
+                .getElementById("contentScreen")
+                .classList
+                .contains("active")
+        ) {
+
+            const area =
+                document.getElementById(
+                    "contentArea"
+                );
+
+
+            if(
+                event.key === "ArrowDown"
+            ) {
+
+                event.preventDefault();
+
+
+                playSound(scrollSound);
+
+
+                area.scrollBy({
+
+                    top: 90,
+
+                    behavior: "smooth"
+
+                });
+
+            }
+
+
+            if(
+                event.key === "ArrowUp"
+            ) {
+
+                event.preventDefault();
+
+
+                playSound(scrollSound);
+
+
+                area.scrollBy({
+
+                    top: -90,
+
+                    behavior: "smooth"
+
+                });
+
+            }
+
+
+            if(
+                event.key === "Escape"
+            ) {
+
+                event.preventDefault();
+
+
+                playSound(clickSound);
+
+
+                showScreen(
+                    "levelScreen"
+                );
+
+
+                levelScreenActive = true;
+
+
+                updateLevelSelection();
+
+            }
+
+        }
+
+
+        /* ================================================
+           THANK YOU
+        ================================================ */
+
+        else if(
+            document
+                .getElementById("thankyouScreen")
+                .classList
+                .contains("active")
+        ) {
+
+
+            const thankBox =
+                document.getElementById(
+                    "thankBox"
+                );
+
+
+            if(
+                event.key === "ArrowDown"
+            ) {
+
+                event.preventDefault();
+
+
+                playSound(scrollSound);
+
+
+                thankBox.scrollBy({
+
+                    top: 90,
+
+                    behavior: "smooth"
+
+                });
+
+            }
+
+
+            if(
+                event.key === "ArrowUp"
+            ) {
+
+                event.preventDefault();
+
+
+                playSound(scrollSound);
+
+
+                thankBox.scrollBy({
+
+                    top: -90,
+
+                    behavior: "smooth"
+
+                });
+
+            }
+
+
+            if(
+                event.key === "Escape"
+            ) {
+
+                event.preventDefault();
+
+
+                playSound(clickSound);
+
+
+                showScreen(
+                    "levelScreen"
+                );
+
+
+                levelScreenActive = true;
+
+
+                updateLevelSelection();
+
+            }
+
+        }
+
+
+        /* ================================================
+           COMPLETE
+        ================================================ */
+
+        else if(
+            document
+                .getElementById("completeScreen")
+                .classList
+                .contains("active")
+        ) {
+
+            if(
+                event.key === "Enter"
+            ) {
+
+                event.preventDefault();
+
+
+                shutdownGame();
+
+            }
+
+        }
+
+
+        /* ================================================
+           IMAGE ESCAPE
+        ================================================ */
+
+        if(
+            event.key === "Escape"
+        ) {
+
+            const modal =
+                document.getElementById(
+                    "imageModal"
+                );
+
+
+            if(
+                modal.classList
+                    .contains("active")
+            ) {
+
+                modal.classList.remove(
+                    "active"
+                );
+
+            }
+
+        }
+
+    }
+);
+
+
+/* =========================================================
+   INITIALIZE
+========================================================= */
+
+levelItems =
+    Array.from(
+        document.querySelectorAll(
+            ".level"
+        )
+    );
+
+</script>
+
+</body>
+
+</html>
